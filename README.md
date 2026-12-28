@@ -30,7 +30,7 @@ The window opens in Google Chrome or Chromium if either is installed, otherwise 
 
 ## Phone or another browser
 
-Open `ui.html` in a browser. Without `app.py` the page:
+Open https://nick-gardner-au.github.io/flexibility-tracker/ on the phone, then use the browser's *Add to Home Screen* to keep it as an icon. A downloaded `ui.html` also works when opened in a browser. Without `app.py` the page:
 
 1. Keeps its data in that browser only. Each device has its own progress.
 2. Has no course videos or documents. Programs, the builders, training, the timer, measurements and goals all work.
