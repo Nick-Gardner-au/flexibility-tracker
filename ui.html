@@ -40,7 +40,7 @@ const WT = (() => {
     else if ((m = r.match(/^(\d+)/))) { o.reps = +m[1]; }
     else { o.hold = 60; o.holdLabels = ['Work']; }
     if (/^[\dx-]{4}$/i.test(t)) {
-      o.phases = [...t.toUpperCase()].map((c, i) => ({ i, name: PH[i], dur: c === 'X' ? 1 : c === '-' ? 0 : +c, color: PC[i], sound: 'phase' + i }));
+      o.phases = [...t.toUpperCase()].map((c, i) => ({ i, name: PH[i], dur: c === 'X' ? 1 : c === '-' ? 0 : +c, skip: c === '-', color: PC[i], sound: 'phase' + i }));
     } else if ((m = t.match(/(\d+)\s*s?\s*c\w*[\s/,·]*(\d+)\s*s?\s*r/i))) {
       o.cr = true;
       o.phases = [{ i: 0, name: 'Contract', dur: +m[1], color: COL.contract, sound: 'phase2' },
@@ -190,12 +190,12 @@ const WT = (() => {
     return { prepare: 'Prepare', setrest: 'Rest', rest: 'Rest', cluster: 'Cluster rest', switch: 'Switch sides' }[seg.kind];
   }
   function html() {
-    return `<div class="wt-in">
+    return `<div class="wt-in"><div class="wt-l">
       <header><button class="wt-x" id="wtClose" title="Close timer">✕</button><div class="wt-c"><div class="wt-prog" id="wtProg"></div><div class="wt-total" id="wtTotal"></div></div><span class="wt-x" aria-hidden="true"></span></header>
       <section class="wt-ex"><h2 id="wtName"></h2><div class="wt-meta" id="wtMeta"></div><div class="wt-cue" id="wtCue"></div></section>
       <section class="wt-tempo" id="wtTempo"></section>
-      <section class="wt-big" id="wtBig"><div class="wt-lab" id="wtLab"></div><div class="wt-time" id="wtTime"></div><i id="wtBar"></i></section>
-      <section class="wt-next" id="wtNext"><div class="wt-lab" id="wtNLab"></div><div class="wt-ntime" id="wtNTime"></div></section>
+      </div><div class="wt-r"><section class="wt-big" id="wtBig"><div class="wt-lab" id="wtLab"></div><div class="wt-time" id="wtTime"></div><i id="wtBar"></i></section>
+      <section class="wt-next" id="wtNext"><div class="wt-lab" id="wtNLab"></div><div class="wt-ntime" id="wtNTime"></div></section></div><div class="wt-l2">
       <section class="wt-foot">
         <div class="wt-stat"><b id="wtLeft" style="color:#3ea6ec"></b><span id="wtLeftL"></span></div>
         <button class="wt-play" id="wtPlay"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="wt-track"/><circle cx="60" cy="60" r="54" class="wt-ring" id="wtRing"/></svg><span id="wtIcon"></span><em id="wtPlayL"></em></button>
@@ -203,7 +203,7 @@ const WT = (() => {
       </section>
       <section class="wt-ctl"><button id="wtPrev">◀ Prev</button><select id="wtSel"></select><button id="wtNextB">Next ▶</button><button id="wtStop">■ Stop</button></section>
       <section class="wt-opts"><label><input type="checkbox" data-o="sound"> Sound</label><label><input type="checkbox" data-o="voice"> Voice</label><label><input type="checkbox" data-o="ticks"> Ticks</label>
-        <span class="wt-keys">Space start/pause · ← → drill · Esc stop</span></section></div>`;
+        <span class="wt-keys">Space start/pause · ← → drill · Esc stop</span></section></div></div>`;
   }
   function draw() {
     if (!document.getElementById('wt')) return;
@@ -224,7 +224,7 @@ const WT = (() => {
     const tp = $t('#wtTempo');
     if (p.phases) {
       const act = shown && shown.kind === 'phase' ? shown.ph.i : -1;
-      tp.innerHTML = `<div class="wt-tcode">${p.cr ? 'CONTRACT · RELAX' : 'TEMPO ' + String(e.tempo).toUpperCase()}</div><div class="wt-cells">${p.phases.map(ph => `<div class="wt-cell${ph.i === act ? ' on' : ''}${ph.dur ? '' : ' off'}" style="--c:${ph.color}"><small>${p.cr ? ph.name : PORTION[ph.i]}</small><b>${ph.dur}<sub>s</sub></b><small>${p.cr ? '' : ph.name}</small></div>`).join('')}</div>`;
+      tp.innerHTML = `<div class="wt-tcode">${p.cr ? 'CONTRACT · RELAX' : 'TEMPO ' + String(e.tempo).toUpperCase()}</div><div class="wt-cells">${p.phases.map(ph => `<div class="wt-cell${ph.i === act ? ' on' : ''}${ph.dur ? '' : ' off'}" style="--c:${ph.color}"><small>${p.cr ? ph.name : PORTION[ph.i]}</small><b>${ph.skip ? '–' : ph.dur}${ph.skip ? '' : '<sub>s</sub>'}</b><small>${p.cr ? '' : ph.name}</small></div>`).join('')}</div>`;
     } else tp.innerHTML = `<div class="wt-none">${p.hold ? 'Hold · no tempo' : 'Tempo N/A · counting reps (' + p.repTime + 's each)'}</div>`;
     // big block
     const big = $t('#wtBig');
@@ -362,6 +362,8 @@ svg text{fill:var(--mute);font-size:11px}
 .b.tm{background:#f2f53d;color:#111;border-color:#f2f53d;font-weight:600}
 #wt{position:fixed;inset:0;z-index:20;background:#141414;color:#fff;overflow:auto;font-family:system-ui,sans-serif}
 #wt .wt-in{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#wt .wt-l,#wt .wt-r,#wt .wt-l2{display:contents}
+#wt .wt-big{flex:1;display:flex;flex-direction:column;justify-content:center}
 #wt .wt-lab,#wt .wt-time,#wt .wt-ntime,#wt h2,#wt .wt-meta,#wt .wt-prog,#wt .wt-total,#wt .wt-stat b,#wt .wt-stat span,#wt .wt-play em,#wt .wt-cell,#wt .wt-tcode,#wt .wt-none,#wt .wt-ctl button{font-family:'Bebas Neue','Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.02em;font-weight:400}
 #wt header{display:flex;align-items:center;padding:8px 12px;background:#1f1f1f}
 #wt .wt-x{width:40px;height:40px;border:0;background:none;color:#9e9e9e;font-size:20px;cursor:pointer}
@@ -409,6 +411,40 @@ svg text{fill:var(--mute);font-size:11px}
 #wt .wt-opts input{width:auto}
 #wt .wt-keys{color:#777;font-size:12px;margin-left:auto}
 @media (pointer:coarse){#wt .wt-keys{display:none}}
+/* landscape window: controls on the left, countdown filling the right */
+@media (min-width:800px) and (min-aspect-ratio:1/1){
+  #wt .wt-in{max-width:none;height:100%;min-height:0;display:grid;grid-template-columns:minmax(400px,40%) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"l r" "l2 r"}
+  #wt .wt-l{display:flex;flex-direction:column;grid-area:l;background:#141414}
+  #wt .wt-l2{display:flex;flex-direction:column;justify-content:center;grid-area:l2}
+  #wt .wt-r{display:flex;flex-direction:column;grid-area:r;min-width:0}
+  #wt header{padding:14px 16px}
+  #wt .wt-ex{padding:18px 20px 8px}
+  #wt .wt-tempo{padding:8px 20px 16px}
+  #wt .wt-big .wt-lab{font-size:min(6vw,9vh)}
+  #wt .wt-time{font-size:min(25vw,44vh)}
+  #wt .wt-next{padding:12px 0 16px}
+  #wt .wt-next .wt-lab{font-size:min(3.4vw,5vh)}
+  #wt .wt-ntime{font-size:min(6vw,9vh)}
+  #wt .wt-stat b{font-size:min(7vw,11vh)}
+  #wt .wt-play{width:min(13vw,19vh)}
+  #wt .wt-ctl{padding:34px 20px 8px}
+  #wt .wt-opts{padding:6px 20px 16px}
+  #wt .wt-in{grid-template-rows:auto minmax(0,1fr)}
+  #wt .wt-l2{overflow:auto}
+}
+@media (min-width:800px) and (min-aspect-ratio:1/1) and (max-height:820px){
+  #wt header{padding:6px 16px}
+  #wt .wt-total{font-size:30px}
+  #wt .wt-ex{padding:8px 20px 4px}
+  #wt h2{font-size:30px}
+  #wt .wt-meta{font-size:19px}
+  #wt .wt-tempo{padding:4px 20px 8px}
+  #wt .wt-cell b{font-size:24px}
+  #wt .wt-foot{padding:8px 8px 4px}
+  #wt .wt-play span{font-size:34px}
+  #wt .wt-ctl{padding:26px 20px 4px}
+  #wt .wt-opts{padding:4px 20px 8px}
+}
 </style>
 </head>
 <body>
